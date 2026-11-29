@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../db/db';
-import { defaultSettings, seedIfEmpty } from '../db/seed';
+import { defaultSettings } from '../db/seed';
 import { withRetry } from '../lib/errors';
 import type { Theme } from '../types';
 
@@ -51,7 +51,6 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (get().ready || initStarted) return;
     initStarted = true;
     try {
-      await withRetry(() => seedIfEmpty());
       const profiles = await withRetry(() => db.profiles.toArray());
       let settings = await withRetry(() => db.settings.get('app'));
       if (!settings) {

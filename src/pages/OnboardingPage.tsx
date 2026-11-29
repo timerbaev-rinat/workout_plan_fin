@@ -16,7 +16,6 @@ import { db } from '../db/db';
 import { defaultSettings } from '../db/seed';
 import { importFullBackup, importProfileBackup, parseBackup } from '../lib/backup';
 import { bmi, leanMass } from '../lib/calc';
-import { NO_SEED_KEY } from '../lib/constants';
 import { isoNow, todayKey } from '../lib/dates';
 import { isStorageError, saveErrorMessage, withRetry } from '../lib/errors';
 import { uid } from '../lib/id';
@@ -175,12 +174,7 @@ export function OnboardingPage() {
       );
 
       try {
-        localStorage.removeItem(NO_SEED_KEY);
-      } catch {
-        /* некритично */
-      }
-      try {
-        window.history.replaceState(null, '', '/calendar');
+        window.history.replaceState(null, '', `${import.meta.env.BASE_URL}calendar`);
       } catch {
         /* некритично */
       }
@@ -220,12 +214,7 @@ export function OnboardingPage() {
       }
       const profile = await withRetry(() => importProfileBackup(backup, 'replace'));
       try {
-        localStorage.removeItem(NO_SEED_KEY);
-      } catch {
-        /* некритично */
-      }
-      try {
-        window.history.replaceState(null, '', '/calendar');
+        window.history.replaceState(null, '', `${import.meta.env.BASE_URL}calendar`);
       } catch {
         /* некритично */
       }

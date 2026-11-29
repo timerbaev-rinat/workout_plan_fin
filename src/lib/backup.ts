@@ -1,6 +1,6 @@
 import { db } from '../db/db';
 import { defaultSettings } from '../db/seed';
-import { APP_ID, NO_SEED_KEY, SCHEMA_VERSION } from './constants';
+import { APP_ID, SCHEMA_VERSION } from './constants';
 import { todayKey } from './dates';
 import { uid } from './id';
 import type {
@@ -307,12 +307,6 @@ export async function importFullBackup(backup: FullBackup): Promise<void> {
       await db.settings.put(settings);
     },
   );
-
-  try {
-    localStorage.removeItem(NO_SEED_KEY);
-  } catch {
-    /* некритично */
-  }
 }
 
 export async function deleteProfileData(profileId: string): Promise<void> {
@@ -328,18 +322,9 @@ export async function deleteProfileData(profileId: string): Promise<void> {
       }
     },
   );
-
-  // Если удалён последний профиль, не наполняем базу демо-профилями при следующем запуске.
-  if ((await db.profiles.count()) === 0) {
-    try {
-      localStorage.setItem(NO_SEED_KEY, '1');
-    } catch {
-      /* некритично */
-    }
-  }
 }
 
-/** Полный сброс: очищает IndexedDB и localStorage и запрещает повторный сид демо-профилей. */
+/** Полный сброс: очищает IndexedDB и localStorage. */
 export async function resetAppData(): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
       await Promise.all([
@@ -357,7 +342,6 @@ export async function resetAppData(): Promise<void> {
 
   try {
     localStorage.clear();
-    localStorage.setItem(NO_SEED_KEY, '1');
   } catch {
     /* localStorage может быть недоступен */
   }
